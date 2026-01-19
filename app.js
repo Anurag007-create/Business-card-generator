@@ -50,10 +50,10 @@ class BusinessCardGenerator {
             }
         };
 
-        // Sample data
+        // Sample data as placeholders (not values)
         this.sampleData = {
-            name: "Alex Johnson",
-            title: "Senior Software Engineer",
+            fullName: "Alex Johnson",
+            jobTitle: "Senior Software Engineer",
             company: "TechCorp Solutions",
             department: "Product Development",
             email: "alex.johnson@techcorp.com",
@@ -61,8 +61,8 @@ class BusinessCardGenerator {
             website: "www.alexjohnson.dev",
             linkedin: "linkedin.com/in/alexjohnson",
             github: "github.com/alexjohnson",
-            about: "Passionate full-stack developer with 8+ years of experience building scalable web applications and leading development teams.",
-            skills: "React, Node.js, Python, AWS, TypeScript, MongoDB"
+            about: "Passionate developer with experience...",
+            skills: "React, Node.js, Python, AWS"
         };
 
         this.init();
@@ -70,7 +70,7 @@ class BusinessCardGenerator {
 
     init() {
         this.bindEventListeners();
-        this.loadSampleData();
+        this.setPlaceholders();
         this.loadFromStorage();
         this.updateCard();
         this.generateQRCode();
@@ -155,28 +155,34 @@ class BusinessCardGenerator {
         businessCard.style.animation = 'cardSlideIn 0.6s ease-out';
     }
 
-    loadSampleData() {
-        // Load sample data into form fields
+    setPlaceholders() {
+        // Set sample data as placeholders (not values)
         Object.keys(this.sampleData).forEach(key => {
             const input = document.getElementById(key);
             if (input) {
-                input.value = this.sampleData[key];
+                input.placeholder = this.sampleData[key];
             }
         });
     }
 
     updateCard() {
-        // Update name
-        const name = document.getElementById('fullName').value || this.sampleData.name;
-        document.getElementById('displayName').textContent = name;
+        // Update name - empty if no input
+        const name = document.getElementById('fullName').value.trim();
+        const displayName = document.getElementById('displayName');
+        displayName.textContent = name || '';
+        displayName.classList.toggle('hidden', !name);
 
-        // Update title
-        const title = document.getElementById('jobTitle').value || this.sampleData.title;
-        document.getElementById('displayTitle').textContent = title;
+        // Update title - empty if no input
+        const title = document.getElementById('jobTitle').value.trim();
+        const displayTitle = document.getElementById('displayTitle');
+        displayTitle.textContent = title || '';
+        displayTitle.classList.toggle('hidden', !title);
 
-        // Update company
-        const company = document.getElementById('company').value || this.sampleData.company;
-        document.getElementById('displayCompany').textContent = company;
+        // Update company - empty if no input
+        const company = document.getElementById('company').value.trim();
+        const displayCompany = document.getElementById('displayCompany');
+        displayCompany.textContent = company || '';
+        displayCompany.classList.toggle('hidden', !company);
 
         // Update contact information
         this.updateContactInfo();
@@ -184,9 +190,12 @@ class BusinessCardGenerator {
         // Update social links
         this.updateSocialLinks();
 
-        // Update about section
-        const about = document.getElementById('about').value || this.sampleData.about;
-        document.getElementById('displayAbout').textContent = about;
+        // Update about section - empty if no input
+        const about = document.getElementById('about').value.trim();
+        const displayAbout = document.getElementById('displayAbout');
+        const aboutSection = displayAbout.closest('.about-section');
+        displayAbout.textContent = about || '';
+        aboutSection?.classList.toggle('hidden', !about);
 
         // Update skills
         this.updateSkills();
@@ -199,13 +208,20 @@ class BusinessCardGenerator {
     }
 
     updateContactInfo() {
-        const email = document.getElementById('email').value || this.sampleData.email;
-        const phone = document.getElementById('phone').value || this.sampleData.phone;
-        const phoneSecondary = document.getElementById('phoneSecondary').value;
-        const website = document.getElementById('website').value || this.sampleData.website;
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const phoneSecondary = document.getElementById('phoneSecondary').value.trim();
+        const website = document.getElementById('website').value.trim();
 
-        document.getElementById('displayEmail').textContent = email;
-        document.getElementById('displayPhone').textContent = phone;
+        // Show/hide email
+        const emailContact = document.getElementById('emailContact') || document.getElementById('displayEmail').parentElement;
+        document.getElementById('displayEmail').textContent = email || '';
+        emailContact?.classList.toggle('hidden', !email);
+
+        // Show/hide phone
+        const phoneContact = document.getElementById('phoneContact') || document.getElementById('displayPhone').parentElement;
+        document.getElementById('displayPhone').textContent = phone || '';
+        phoneContact?.classList.toggle('hidden', !phone);
 
         // Show/hide secondary phone
         const phoneSecondaryContact = document.getElementById('phoneSecondaryContact');
@@ -218,10 +234,7 @@ class BusinessCardGenerator {
 
         // Show/hide website
         const websiteContact = document.getElementById('websiteContact');
-        if (website && website !== this.sampleData.website) {
-            document.getElementById('displayWebsite').textContent = website;
-            websiteContact.classList.remove('hidden');
-        } else if (website === this.sampleData.website) {
+        if (website) {
             document.getElementById('displayWebsite').textContent = website;
             websiteContact.classList.remove('hidden');
         } else {
@@ -259,15 +272,23 @@ class BusinessCardGenerator {
     }
 
     updateSkills() {
-        const skillsInput = document.getElementById('skills').value || this.sampleData.skills;
+        const skillsInput = document.getElementById('skills').value.trim();
         const skillsContainer = document.getElementById('displaySkills');
-        
+        const skillsSection = skillsContainer.closest('.skills-section');
+
         // Clear existing skills
         skillsContainer.innerHTML = '';
-        
+
+        if (!skillsInput) {
+            skillsSection?.classList.add('hidden');
+            return;
+        }
+
+        skillsSection?.classList.remove('hidden');
+
         // Split skills by comma and create tags
         const skills = skillsInput.split(',').map(skill => skill.trim()).filter(skill => skill);
-        
+
         skills.forEach(skill => {
             const skillTag = document.createElement('span');
             skillTag.className = 'skill-tag';
@@ -307,18 +328,24 @@ class BusinessCardGenerator {
 
     handleProfilePictureUpload(event) {
         const file = event.target.files[0];
+        const profileImage = document.getElementById('profileImage');
         if (file) {
             if (file.size > 5 * 1024 * 1024) { // 5MB limit
                 alert('Please select an image smaller than 5MB');
                 return;
             }
-            
+
             const reader = new FileReader();
             reader.onload = (e) => {
-                document.getElementById('profileImage').src = e.target.result;
+                profileImage.src = e.target.result;
+                profileImage.classList.remove('hidden');
                 this.saveToStorage();
             };
             reader.readAsDataURL(file);
+        } else {
+            // No file selected - hide the image
+            profileImage.src = '';
+            profileImage.classList.add('hidden');
         }
     }
 
@@ -365,25 +392,26 @@ class BusinessCardGenerator {
     generateQRCode() {
         const qrContainer = document.getElementById('qrCode');
         qrContainer.innerHTML = ''; // Clear existing QR code
-        
-        // Get form data
-        const name = document.getElementById('fullName').value || this.sampleData.name;
-        const title = document.getElementById('jobTitle').value || this.sampleData.title;
-        const company = document.getElementById('company').value || this.sampleData.company;
-        const email = document.getElementById('email').value || this.sampleData.email;
-        const phone = document.getElementById('phone').value || this.sampleData.phone;
-        const website = document.getElementById('website').value || this.sampleData.website;
-        
-        // Create vCard data
-        const vCardData = `BEGIN:VCARD
-VERSION:3.0
-FN:${name}
-ORG:${company}
-TITLE:${title}
-EMAIL:${email}
-TEL:${phone}
-URL:${website}
-END:VCARD`;
+
+        // Get form data - use actual values only
+        const name = document.getElementById('fullName').value.trim();
+        const title = document.getElementById('jobTitle').value.trim();
+        const company = document.getElementById('company').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const website = document.getElementById('website').value.trim();
+
+        // Build vCard with only non-empty fields
+        let vCardLines = ['BEGIN:VCARD', 'VERSION:3.0'];
+        if (name) vCardLines.push(`FN:${name}`);
+        if (company) vCardLines.push(`ORG:${company}`);
+        if (title) vCardLines.push(`TITLE:${title}`);
+        if (email) vCardLines.push(`EMAIL:${email}`);
+        if (phone) vCardLines.push(`TEL:${phone}`);
+        if (website) vCardLines.push(`URL:${website}`);
+        vCardLines.push('END:VCARD');
+
+        const vCardData = vCardLines.join('\n');
 
         // Determine QR code colors based on template
         const template = this.templates[this.currentTemplate];
@@ -450,9 +478,14 @@ END:VCARD`;
     resetForm() {
         if (confirm('Are you sure you want to reset all fields? This will clear your current data.')) {
             document.getElementById('businessCardForm').reset();
-            document.getElementById('profileImage').src = 'https://images.unsplash.com/photo-1494790108755-2616b0c2c5b6?w=150&h=150&fit=crop&crop=face';
+            // Hide profile image
+            const profileImage = document.getElementById('profileImage');
+            profileImage.src = '';
+            profileImage.classList.add('hidden');
+            // Hide company logo
             document.getElementById('companyLogoDisplay').classList.add('hidden');
-            this.loadSampleData();
+            document.getElementById('companyLogoDisplay').src = '';
+            // Update card to show empty state
             this.updateCard();
             localStorage.removeItem('businessCardData');
         }
@@ -518,37 +551,41 @@ END:VCARD`;
     }
 
     exportVCard() {
-        const name = document.getElementById('fullName').value || this.sampleData.name;
-        const title = document.getElementById('jobTitle').value || this.sampleData.title;
-        const company = document.getElementById('company').value || this.sampleData.company;
-        const email = document.getElementById('email').value || this.sampleData.email;
-        const phone = document.getElementById('phone').value || this.sampleData.phone;
-        const phoneSecondary = document.getElementById('phoneSecondary').value;
-        const website = document.getElementById('website').value || this.sampleData.website;
-        const address = document.getElementById('address').value;
-        
-        const vCardData = `BEGIN:VCARD
-VERSION:3.0
-FN:${name}
-ORG:${company}
-TITLE:${title}
-EMAIL:${email}
-TEL;TYPE=WORK:${phone}${phoneSecondary ? `\nTEL;TYPE=CELL:${phoneSecondary}` : ''}
-URL:${website}${address ? `\nADR;TYPE=WORK:;;${address.replace(/\n/g, ';')};;;;` : ''}
-END:VCARD`;
+        const name = document.getElementById('fullName').value.trim();
+        const title = document.getElementById('jobTitle').value.trim();
+        const company = document.getElementById('company').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const phoneSecondary = document.getElementById('phoneSecondary').value.trim();
+        const website = document.getElementById('website').value.trim();
+        const address = document.getElementById('address').value.trim();
+
+        // Build vCard with only non-empty fields
+        let vCardLines = ['BEGIN:VCARD', 'VERSION:3.0'];
+        if (name) vCardLines.push(`FN:${name}`);
+        if (company) vCardLines.push(`ORG:${company}`);
+        if (title) vCardLines.push(`TITLE:${title}`);
+        if (email) vCardLines.push(`EMAIL:${email}`);
+        if (phone) vCardLines.push(`TEL;TYPE=WORK:${phone}`);
+        if (phoneSecondary) vCardLines.push(`TEL;TYPE=CELL:${phoneSecondary}`);
+        if (website) vCardLines.push(`URL:${website}`);
+        if (address) vCardLines.push(`ADR;TYPE=WORK:;;${address.replace(/\n/g, ';')};;;;`);
+        vCardLines.push('END:VCARD');
+
+        const vCardData = vCardLines.join('\n');
 
         const blob = new Blob([vCardData], { type: 'text/vcard' });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
         link.download = `${this.getFileName()}_contact.vcf`;
         link.click();
-        
+
         URL.revokeObjectURL(link.href);
     }
 
     getFileName() {
-        const name = document.getElementById('fullName').value || this.sampleData.name;
-        return name.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+        const name = document.getElementById('fullName').value.trim();
+        return (name || 'business_card').toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
     }
 
     saveToStorage() {
@@ -590,10 +627,15 @@ END:VCARD`;
                 }
                 
                 // Load images
+                const profileImage = document.getElementById('profileImage');
                 if (data.profileImageSrc && data.profileImageSrc.startsWith('data:')) {
-                    document.getElementById('profileImage').src = data.profileImageSrc;
+                    profileImage.src = data.profileImageSrc;
+                    profileImage.classList.remove('hidden');
+                } else {
+                    profileImage.src = '';
+                    profileImage.classList.add('hidden');
                 }
-                
+
                 if (data.companyLogoSrc && data.companyLogoSrc.startsWith('data:')) {
                     document.getElementById('companyLogoDisplay').src = data.companyLogoSrc;
                     document.getElementById('companyLogoDisplay').classList.remove('hidden');
